@@ -2,7 +2,6 @@
   "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
-      "Bash(bd *)",
       "Bash(gh run list*)",
       "Bash(gh run view*)",
       "WebSearch",
@@ -11,12 +10,17 @@
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Read(~/.aws/**)"
+      "Read(~/.aws/**)",
+      "Read(~/.config/**)",
+      "Read(~/.local/share/**)",
+      "Read(~/.local/state/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/Library/**)"
     ],
     "ask": [],
-    "defaultMode": "default"
+    "defaultMode": "auto"
   },
-  "model": "opus[1m]",
+  "model": "opus",
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline.sh"
@@ -27,7 +31,26 @@
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
-    "allowUnsandboxedCommands": false
+    "allowUnsandboxedCommands": false,
+    "credentials": {
+      "envVars": [
+        { "name": "ANTHROPIC_API_KEY", "mode": "deny" },
+        { "name": "AWS_SECRET_ACCESS_KEY", "mode": "deny" },
+        { "name": "CLOUDFLARE_API_TOKEN", "mode": "deny" },
+        { "name": "GITHUB_TOKEN", "mode": "deny" },
+        { "name": "OPENAI_API_KEY", "mode": "deny" },
+        { "name": "TS_AUTHKEY", "mode": "deny" }
+      ]
+    },
+    "filesystem": {
+      "allowRead": [
+        "~/.local/state/fnm_multishells",
+        "~/.local/share/fnm"
+      ],
+      "allowWrite": [
+        "~/.npm"
+      ]
+    }
   },
   "spinnerVerbs": {
     "mode": "replace",
@@ -37,6 +60,12 @@
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high",
+      "autoCompactWindow": 272000
+    }
+  },
   "theme": "dark",
   "agentPushNotifEnabled": true
 }
