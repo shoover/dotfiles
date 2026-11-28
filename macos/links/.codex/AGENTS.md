@@ -16,7 +16,7 @@
 - Destructive ops forbidden unless explicitly asked (`reset --hard`, `clean`, `restore`, `rm`).
 - Don’t delete/rename/commit unexpected stuff; assume multiple agents, ask only
   if there's a conflict you can't ignore.
-- Prefer commit helper on PATH: `commit MESSAGE FILE1 FILE2 ...`.
+- Commit only your files: `git commit -m MSG -- FILE...` (`git add` new files first).
 - Commit: Conventional Commits (`feature|fix|refactor|test|ci|tools|docs`) w/ succint
   and semantic top line summary plus succint, capitalized detail bullets documenting decisions and
   tradeoffs. Summary hints:
