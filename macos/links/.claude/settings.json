@@ -1,5 +1,8 @@
 {
   "includeCoAuthoredBy": false,
+  "env": {
+    "UV_CACHE_DIR": "/tmp/claude/uv-cache"
+  },
   "permissions": {
     "allow": [
       "Bash(gh pr view *)",
@@ -53,7 +56,8 @@
       ],
       "allowRead": [
         "~/.local/state/fnm_multishells",
-        "~/.local/share/fnm"
+        "~/.local/share/fnm",
+        "~/.local/share/uv"
       ]
     },
     "credentials": {
