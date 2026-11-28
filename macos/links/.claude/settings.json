@@ -8,8 +8,8 @@
       "WebFetch(domain:github.com)"
     ],
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
       "Read(~/.aws/**)",
       "Read(~/.config/**)",
       "Read(~/.local/share/**)",
