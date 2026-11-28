@@ -10,6 +10,9 @@
 
 ## Source control
 - Prefer GitHub CLI `gh` to access PRs, CI status/logs, releases.
+- Run `gh` and `git fetch/pull/push/ls-remote` as standalone calls: no `&&`, `|`,
+  `cd`, or redirects. Claude's sandbox only exempts whole-call matches, so chained
+  calls run sandboxed without GitHub credentials.
 - Merge feature branches with `gh pr merge NUMBER --rebase`, but ask the user.
 - Safe by default: `git status/diff/log`. Push only when user asks.
 - Branch changes require user consent.
