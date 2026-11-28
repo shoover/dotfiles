@@ -48,7 +48,14 @@
       "git fetch *",
       "git pull *",
       "git push *",
-      "git ls-remote *"
+      "git ls-remote *",
+      "swift build *",
+      "swift test *",
+      "swift run *",
+      "swift package *",
+      "xcodebuild *",
+      "xcrun simctl *",
+      "axe *"
     ],
     "filesystem": {
       "allowWrite": [
