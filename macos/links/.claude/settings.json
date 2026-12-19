@@ -54,8 +54,7 @@
       "swift run *",
       "swift package *",
       "xcodebuild *",
-      "xcrun simctl *",
-      "axe *"
+      "xcrun simctl *"
     ],
     "filesystem": {
       "allowWrite": [

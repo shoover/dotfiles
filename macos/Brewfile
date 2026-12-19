@@ -49,4 +49,3 @@ cask "codex"
 
 brew "swiftformat"
 brew "swiftlint"
-brew "cameroncooke/axe/axe"

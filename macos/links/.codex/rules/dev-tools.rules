@@ -21,7 +21,6 @@ prefix_rule(
 prefix_rule(pattern=["just", ["check", "fmt", "lint", "test", "test-"]], decision="allow")
 prefix_rule(pattern=["swift", ["build", "package", "test"]], decision="allow")
 
-prefix_rule(pattern=["axe"], decision="allow")
 prefix_rule(pattern=["xcodebuild"], decision="allow")
 prefix_rule(pattern=["xcrun"], decision="allow")
 
