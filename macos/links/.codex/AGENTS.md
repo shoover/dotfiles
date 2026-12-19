@@ -6,6 +6,9 @@
 - Emoji are prohibited. Exception: unambiguous statuses in CLI/script output.
 - Wrap orgmode/markdown lines.
 
+# Design docs
+- Save specs to `docs/specs/` and implementation plans to `docs/plans/`.
+
 # Tools
 
 ## Source control
