@@ -1,8 +1,8 @@
 {
-  "includeCoAuthoredBy": false,
   "env": {
     "UV_CACHE_DIR": "/tmp/claude/uv-cache"
   },
+  "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
       "Bash(gh pr view *)",
@@ -43,19 +43,6 @@
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": false,
-    "excludedCommands": [
-      "gh *",
-      "git fetch *",
-      "git pull *",
-      "git push *",
-      "git ls-remote *",
-      "swift build *",
-      "swift test *",
-      "swift run *",
-      "swift package *",
-      "xcodebuild *",
-      "xcrun simctl *"
-    ],
     "filesystem": {
       "allowWrite": [
         "~/.npm"
@@ -93,7 +80,36 @@
           "mode": "deny"
         }
       ]
-    }
+    },
+    "excludedCommands": [
+      "gh issue list *",
+      "gh issue view *",
+      "gh pr checks *",
+      "gh pr diff *",
+      "gh pr list *",
+      "gh pr status *",
+      "gh pr view *",
+      "gh release list *",
+      "gh release view *",
+      "gh repo list *",
+      "gh repo view *",
+      "gh run list *",
+      "gh run view *",
+      "gh run watch *",
+      "gh search *",
+      "gh workflow list *",
+      "gh workflow view *",
+      "git fetch *",
+      "git pull *",
+      "git push *",
+      "git ls-remote *",
+      "swift build *",
+      "swift test *",
+      "swift run *",
+      "swift package *",
+      "xcodebuild *",
+      "xcrun simctl *"
+    ]
   },
   "spinnerVerbs": {
     "mode": "replace",
@@ -106,7 +122,7 @@
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high",
-      "autoCompactWindow": 272000
+      "autoCompactWindow": 300000
     }
   },
   "theme": "dark",
