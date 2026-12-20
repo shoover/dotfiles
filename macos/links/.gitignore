@@ -1,4 +1,5 @@
 .DS_Store
+.private/
 
 .claude/settings.local.json
 **/.claude/.cc-writes/

@@ -21,6 +21,8 @@
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Read(**/.private/**)",
+      "Read(//**/.private/**)",
       "Read(~/.aws/**)",
       "Read(~/.config/**)",
       "Read(~/.local/share/**)",
