@@ -127,6 +127,11 @@
       "autoCompactWindow": 300000
     }
   },
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "theme": "dark",
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
 }
