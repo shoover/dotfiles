@@ -24,6 +24,29 @@ alias j="just"
 alias jb="just build"
 alias jt="just test"
 
+# Run commands, stream their output to the terminal as usual, and put the
+# whole transcript (stdout+stderr) on the clipboard when done. Commands run
+# in a subshell, so cd/exports inside don't leak. Returns the commands'
+# exit status.
+#   pbtee 'cmd1; cmd2'        # or a single-quoted multiline block
+#   pbtee <<'EOF' ... EOF     # commands on stdin
+pbtee() {
+  local script
+  if (( $# )); then
+    script="$*"
+  else
+    script=$(cat)
+  fi
+  [[ -n "$script" ]] || { echo "pbtee: no commands given" >&2; return 2; }
+  local log
+  log=$(mktemp "${TMPDIR:-/tmp}/pbtee.XXXXXX") || return
+  ( set -o pipefail; ( eval "$script" ) 2>&1 | tee "$log" )
+  local rc=$?
+  pbcopy < "$log"
+  rm -f "$log"
+  return $rc
+}
+
 eval "$(direnv hook zsh)"
 
 # Set up fzf key bindings and fuzzy completion
