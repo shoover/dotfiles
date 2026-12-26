@@ -12,7 +12,7 @@ source $ZSH/oh-my-zsh.sh
 
 # robbyrussell's directory and git info, with input on its own line after a
 # single-character prompt colored by the last exit status.
-PROMPT="%{$fg[cyan]%}%c%{$reset_color%}"
+PROMPT="%{$fg[cyan]%}%4~%{$reset_color%}"
 PROMPT+=' $(git_prompt_info)'
 PROMPT+=$'\n'"%(?:%{$fg_bold[green]%}:%{$fg_bold[red]%})%1{➜%}%{$reset_color%} "
 
