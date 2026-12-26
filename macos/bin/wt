@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# Create or remove a worktree for the project you are in.
+#
+# Usage:
+#   wt BRANCH          create BRANCH from origin's default branch in a new worktree, then open it in a Rex window
+#   wt --remove NAME   remove the worktree NAME (a branch or folder name) and delete its branch
+#   wt --remove        the same, for the worktree you are in
+#
+# Run it from the project's main checkout or from any of its worktrees. Worktrees
+# live next to the main checkout, under worktrees/PROJECT, where PROJECT is the main
+# checkout's folder name: for /workspace/foo that is /workspace/worktrees/foo.
+# The folder and window are named BRANCH with each "/" replaced by "-",
+# e.g. "wt feature/some-thing" makes worktrees/foo/feature-some-thing.
+# The default branch is the one origin/HEAD points at.
+# --remove refuses a worktree with uncommitted changes, fetches the default branch
+# from origin, and asks first. It deletes the branch only if origin's default branch
+# contains it, so no commit that exists only on this machine is lost; an unmerged
+# branch is kept.
+set -euo pipefail
+
+usage() {
+  echo "usage: wt BRANCH | wt --remove [NAME]" >&2
+  exit 2
+}
+
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+  echo "wt: not in a git repository" >&2
+  exit 1
+fi
+
+# The first entry of the worktree list is always the main checkout.
+repo=$(git worktree list --porcelain | awk '/^worktree / { print substr($0, 10); exit }')
+root=$(dirname "$repo")/worktrees/$(basename "$repo")
+
+if ! default_ref=$(git -C "$repo" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null); then
+  echo "wt: origin/HEAD is not set in $repo; run: git -C $repo remote set-head origin -a" >&2
+  exit 1
+fi
+default=${default_ref#origin/}
+
+# The folder name of the worktree the current directory is in, if it is under $root.
+current_worktree() {
+  local top
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || top=
+  case $top in
+    "$root"/*) echo "${top#"$root"/}" ;;
+    *)
+      echo "wt: not in a worktree under $root; name one: wt --remove NAME" >&2
+      exit 1
+      ;;
+  esac
+}
+
+create() {
+  local branch=$1
+  local name=${branch//\//-}
+  local dir=$root/$name
+  local session window error
+
+  # Start from origin's default branch, since the local one may be behind.
+  # --no-track keeps the new branch from using the default branch as its upstream.
+  git -C "$repo" fetch --quiet origin "$default"
+  git -C "$repo" worktree add --no-track -b "$branch" "$dir" "$default_ref"
+  echo "Worktree for branch '$branch' is at $dir"
+  if [ -f "$dir/.envrc" ]; then
+    (cd "$dir" && direnv allow)
+  fi
+  window=$(rex window new "$name" -c "$dir" --json | jq -r '.window_id')
+  echo "Opened Rex tab '$name'"
+
+  # The new tab is active in its session, but the Mac app keeps showing the tab
+  # it had until asked to switch. That needs Remote Control on in the app.
+  session=$(rex whoami --json 2>/dev/null | jq -r '.session_id // empty') || session=
+  if [ -n "$session" ] && ! error=$(rex do session.select \
+    session_id="$session" window_id="$window" 2>&1 >/dev/null); then
+    echo "wt: could not switch the Rex app to the new tab: $error" >&2
+  fi
+}
+
+remove() {
+  local name=${1//\//-}
+  local dir=$root/$name
+  local list branch answer prompt unmerged=0
+
+  list=$(git -C "$repo" worktree list --porcelain)
+  if ! grep -qxF "worktree $dir" <<<"$list"; then
+    echo "wt: no worktree at $dir" >&2
+    exit 1
+  fi
+  branch=$(awk -v d="$dir" '
+    /^worktree / { cur = substr($0, 10) }
+    /^branch / && cur == d { sub("^refs/heads/", "", $2); print $2 }
+  ' <<<"$list")
+
+  echo "Worktree: $dir"
+  echo "Branch:   ${branch:-(detached HEAD)}"
+
+  if [ -n "$(git -C "$dir" status --porcelain)" ]; then
+    git -C "$dir" status --short
+    echo "wt: $dir has uncommitted changes; commit, stash, or discard them first" >&2
+    exit 1
+  fi
+
+  if [ -n "$branch" ]; then
+    # Without a current origin default branch the merge check below could delete
+    # a branch that is not merged, so a failed fetch stops here.
+    git -C "$repo" fetch --quiet origin "$default"
+    unmerged=$(git -C "$repo" rev-list --count "$default_ref..refs/heads/$branch")
+    if [ "$unmerged" -eq 0 ]; then
+      prompt="Remove this worktree and delete branch '$branch' (merged into $default_ref)?"
+    else
+      prompt="Remove this worktree? Branch '$branch' has $unmerged commit(s) not on $default_ref and will be kept."
+    fi
+  else
+    prompt="Remove this worktree?"
+  fi
+
+  read -r -p "$prompt [y/N] " answer
+  case $answer in
+    [yY] | [yY][eE][sS]) ;;
+    *)
+      echo "Nothing removed."
+      exit 1
+      ;;
+  esac
+
+  git -C "$repo" worktree remove "$dir"
+  echo "Removed worktree $dir"
+  if [ -z "$branch" ]; then
+    return
+  fi
+  if [ "$unmerged" -eq 0 ]; then
+    # The default branch on origin has every commit on the branch, so -D loses
+    # nothing; -d would compare with the main checkout's HEAD, which may be behind.
+    git -C "$repo" branch -D "$branch"
+  else
+    echo "Kept branch '$branch'."
+  fi
+}
+
+case ${1-} in
+  --remove)
+    case $# in
+      1)
+        name=$(current_worktree)
+        remove "$name"
+        ;;
+      2)
+        [ -n "$2" ] || usage
+        remove "$2"
+        ;;
+      *) usage ;;
+    esac
+    ;;
+  -* | '') usage ;;
+  *)
+    [ $# -eq 1 ] || usage
+    create "$1"
+    ;;
+esac

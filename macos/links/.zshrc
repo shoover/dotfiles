@@ -55,6 +55,21 @@ pbtee() {
 
 eval "$(direnv hook zsh)"
 
+# wt (macos/bin/wt) can remove the worktree this shell is in. A script cannot
+# change this shell's directory, so move to the main checkout when that happens;
+# otherwise direnv's prompt hook fails with "Getwd failed". The main checkout is
+# read first because git cannot find it once the worktree is gone.
+wt() {
+  local main
+  main=$(git worktree list --porcelain 2>/dev/null | awk '/^worktree / { print substr($0, 10); exit }')
+  command wt "$@"
+  local exit_status=$?
+  if [[ ! -d $PWD ]]; then
+    cd "$main" && echo "wt: moved to $main"
+  fi
+  return $exit_status
+}
+
 # Set up fzf key bindings and fuzzy completion
 source <(fzf --zsh)
 
