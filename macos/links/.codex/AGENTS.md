@@ -5,6 +5,7 @@
 # Text style
 - Emoji are prohibited. Exception: unambiguous statuses in CLI/script output.
 - Wrap orgmode/markdown lines.
+- Spell in American English by default.
 
 # Design docs
 - Save specs to `docs/specs/` and implementation plans to `docs/plans/`.
